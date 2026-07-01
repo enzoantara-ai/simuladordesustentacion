@@ -1,0 +1,252 @@
+<div style="padding: 1rem 0;">
+<h2 class="sr-only">Simulador interactivo de defensa de tesis con preguntas del jurado, respuestas modelo y puntaje</h2>
+
+<div id="intro" style="background: var(--surface-1); border-radius: 12px; padding: 1.5rem;">
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+    <i class="ti ti-gavel" style="font-size:24px; color:var(--text-accent);" aria-hidden="true"></i>
+    <h3 style="margin:0;">Simulador de defensa · jurado UNAC</h3>
+  </div>
+  <p style="color:var(--text-secondary); margin:0 0 1rem; line-height:1.7;">Tesis: impacto de las exportaciones de cacao en el crecimiento económico del Perú, 2016-2025. Responde mentalmente cada pregunta, luego revela la respuesta modelo y autoevalúate. El jurado de Economía suele atacar metodología, robustez econométrica y coherencia interna.</p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:1.25rem;">
+    <div style="background:var(--surface-2); border:0.5px solid var(--border); border-radius:var(--radius); padding:0.75rem;">
+      <div style="font-size:13px; color:var(--text-secondary);">Preguntas</div>
+      <div style="font-size:24px; font-weight:500;">24</div>
+    </div>
+    <div style="background:var(--surface-2); border:0.5px solid var(--border); border-radius:var(--radius); padding:0.75rem;">
+      <div style="font-size:13px; color:var(--text-secondary);">Categorías</div>
+      <div style="font-size:24px; font-weight:500;">6</div>
+    </div>
+    <div style="background:var(--surface-2); border:0.5px solid var(--border); border-radius:var(--radius); padding:0.75rem;">
+      <div style="font-size:13px; color:var(--text-secondary);">Dificultad máx.</div>
+      <div style="font-size:24px; font-weight:500;">Alta</div>
+    </div>
+  </div>
+  <label style="font-size:14px; color:var(--text-secondary); display:block; margin-bottom:8px;">Elige categoría:</label>
+  <div id="cat-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:1rem;"></div>
+  <button id="start-btn" style="width:100%; padding:12px; background:var(--bg-accent); color:var(--text-accent); border:0.5px solid var(--border-accent); border-radius:var(--radius); font-size:15px; font-weight:500; cursor:pointer;">Comenzar simulación</button>
+</div>
+
+<div id="game" style="display:none;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <span id="progress-label" style="font-size:13px; color:var(--text-secondary);"></span>
+    <span id="score-label" style="font-size:13px; font-weight:500; color:var(--text-accent);"></span>
+  </div>
+  <div style="height:4px; background:var(--surface-1); border-radius:2px; margin-bottom:1.25rem; overflow:hidden;">
+    <div id="progress-bar" style="height:100%; width:0%; background:var(--text-accent); transition:width 0.3s;"></div>
+  </div>
+
+  <div style="background:var(--surface-2); border:0.5px solid var(--border); border-radius:12px; padding:1.25rem 1.5rem;">
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <span id="cat-tag" style="font-size:12px; padding:3px 10px; border-radius:var(--radius);"></span>
+      <span id="diff-tag" style="font-size:12px; padding:3px 10px; border-radius:var(--radius);"></span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:flex-start; margin-bottom:1rem;">
+      <i class="ti ti-message-question" style="font-size:22px; color:var(--text-accent); margin-top:2px;" aria-hidden="true"></i>
+      <p id="question-text" style="margin:0; font-size:17px; line-height:1.6; font-weight:500;"></p>
+    </div>
+
+    <button id="reveal-btn" style="width:100%; padding:11px; background:var(--surface-1); border:0.5px solid var(--border-strong); border-radius:var(--radius); font-size:14px; font-weight:500; cursor:pointer; margin-bottom:1rem;"><i class="ti ti-eye" aria-hidden="true"></i> Revelar respuesta modelo</button>
+
+    <div id="answer-block" style="display:none;">
+      <div style="background:var(--bg-success); border-radius:var(--radius); padding:1rem 1.25rem; margin-bottom:1rem;">
+        <div style="font-size:12px; font-weight:500; color:var(--text-success); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">Respuesta modelo</div>
+        <p id="answer-text" style="margin:0; font-size:15px; line-height:1.7; color:var(--text-primary);"></p>
+      </div>
+      <div id="tip-block" style="background:var(--bg-warning); border-radius:var(--radius); padding:0.75rem 1rem; margin-bottom:1rem; display:none;">
+        <span style="font-size:13px; color:var(--text-warning);"><i class="ti ti-bulb" aria-hidden="true"></i> <strong id="tip-text"></strong></span>
+      </div>
+
+      <p style="font-size:13px; color:var(--text-secondary); margin:0 0 8px;">¿Cómo respondiste?</p>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
+        <button class="self-btn" data-score="2" style="padding:10px; background:var(--bg-success); color:var(--text-success); border:0.5px solid var(--border-success); border-radius:var(--radius); font-size:13px; font-weight:500; cursor:pointer;">Sólido</button>
+        <button class="self-btn" data-score="1" style="padding:10px; background:var(--bg-warning); color:var(--text-warning); border:0.5px solid var(--border-warning); border-radius:var(--radius); font-size:13px; font-weight:500; cursor:pointer;">Dudé</button>
+        <button class="self-btn" data-score="0" style="padding:10px; background:var(--bg-danger); color:var(--text-danger); border:0.5px solid var(--border-danger); border-radius:var(--radius); font-size:13px; font-weight:500; cursor:pointer;">En blanco</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:1rem;">
+    <button id="prev-btn" style="flex:1; padding:10px; background:var(--surface-2); border:0.5px solid var(--border-strong); border-radius:var(--radius); font-size:14px; cursor:pointer;"><i class="ti ti-arrow-left" aria-hidden="true"></i> Anterior</button>
+    <button id="next-btn" style="flex:2; padding:10px; background:var(--surface-2); border:0.5px solid var(--border-strong); border-radius:var(--radius); font-size:14px; font-weight:500; cursor:pointer;">Siguiente <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+  <button id="deep-btn" style="width:100%; padding:10px; margin-top:8px; background:transparent; border:0.5px solid var(--border); border-radius:var(--radius); font-size:13px; color:var(--text-secondary); cursor:pointer;"><i class="ti ti-brain" aria-hidden="true"></i> Pedir a Claude que me interrogue más a fondo en esta categoría ↗</button>
+</div>
+
+<div id="results" style="display:none; background:var(--surface-1); border-radius:12px; padding:1.5rem; text-align:center;">
+  <i class="ti ti-award" style="font-size:40px; color:var(--text-accent);" aria-hidden="true"></i>
+  <h3 style="margin:0.5rem 0;">Simulación completada</h3>
+  <div id="final-score" style="font-size:36px; font-weight:500; margin:1rem 0;"></div>
+  <p id="verdict" style="color:var(--text-secondary); line-height:1.7; margin:0 0 1.5rem;"></p>
+  <div id="weak-areas" style="text-align:left; margin-bottom:1.5rem;"></div>
+  <button id="restart-btn" style="width:100%; padding:12px; background:var(--bg-accent); color:var(--text-accent); border:0.5px solid var(--border-accent); border-radius:var(--radius); font-size:15px; font-weight:500; cursor:pointer;"><i class="ti ti-refresh" aria-hidden="true"></i> Reiniciar</button>
+</div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {cat:"Metodología", diff:"Alta", q:"¿Por qué eligió un modelo ARDL y no un VAR o un VEC?", a:"Por tres razones. Primero, mi muestra es pequeña: 40 observaciones trimestrales, y el ARDL es más eficiente y consistente que un VAR o VEC en muestras reducidas. Segundo, el ARDL admite mezcla de órdenes de integración I(0) e I(1) sin restricción, mientras que el VEC exige que todas las variables sean I(1). Tercero, el ARDL captura simultáneamente el corto y el largo plazo mediante el mecanismo de corrección de errores (ECM).", tip:"Si insisten: el VEC habría sido inválido porque mis pruebas de raíz unitaria mostraron una mezcla de I(0) e I(1)."},
+  {cat:"Metodología", diff:"Alta", q:"¿Realizó pruebas de raíz unitaria? ¿Cuáles y qué encontró?", a:"Sí. Apliqué las pruebas Augmented Dickey-Fuller (ADF) y Phillips-Perron. Las variables resultaron ser una mezcla de I(0) e I(1); ninguna fue I(2). Esto es precisamente la condición que habilita el uso del ARDL y descarta el VEC. Verificar que ninguna variable sea I(2) es crítico, porque el test de Bounds de Pesaran no es válido con variables integradas de orden 2.", tip:"Memoriza: 'ninguna variable es I(2)' es la frase clave que valida tu test de Bounds."},
+  {cat:"Metodología", diff:"Media", q:"¿Cómo seleccionó los rezagos óptimos del modelo?", a:"Mediante el criterio de información de Akaike (AIC), que penaliza la sobreparametrización. El proceso de selección automática llegó a la especificación ARDL(4,3,3,2): cuatro rezagos para el PBI, tres para volumen, tres para precio internacional y dos para tipo de cambio.", tip:""},
+  {cat:"Metodología", diff:"Media", q:"¿Por qué trabajó con todas las variables en logaritmos?", a:"Por dos motivos. Primero, la transformación logarítmica estabiliza la varianza y reduce la heterocedasticidad. Segundo, y más importante para la interpretación económica: al estar todo en logaritmos, los coeficientes se leen directamente como elasticidades, es decir, el cambio porcentual en el PBI ante un cambio de 1% en cada variable explicativa.", tip:""},
+  {cat:"Metodología", diff:"Media", q:"¿Cuál es su población y muestra? ¿Por qué 40 observaciones?", a:"La unidad de análisis es la economía peruana. Trabajo con series de tiempo trimestrales del primer trimestre de 2016 al cuarto trimestre de 2025, lo que da 40 observaciones. No es un muestreo probabilístico, sino la serie temporal completa del período delimitado, que corresponde al período del boom cacaotero que motiva el estudio.", tip:""},
+
+  {cat:"Robustez", diff:"Alta", q:"Su Durbin-Watson es 1.20. ¿Eso no indica autocorrelación?", a:"El estadístico Durbin-Watson no es el test apropiado para un modelo ARDL, porque la presencia de rezagos de la variable dependiente lo sesga hacia 2 y lo vuelve poco confiable. El test correcto es el de Breusch-Godfrey (LM serial correlation), que en mi modelo NO rechaza la hipótesis nula de ausencia de autocorrelación. Por lo tanto, los residuos están limpios de correlación serial.", tip:"Esta es la pregunta trampa más probable. El DW de 1.20 LLAMA la atención: ten lista la respuesta de Breusch-Godfrey."},
+  {cat:"Robustez", diff:"Alta", q:"¿Probó la estabilidad de los parámetros del modelo?", a:"Sí. Apliqué los tests CUSUM y CUSUM al cuadrado. En ambos, la línea de estadísticos se mantuvo dentro de las bandas de confianza al 5% durante todo el período, lo que confirma que los parámetros del modelo son estables y no hay quiebres no controlados en la relación estimada.", tip:"Si te preguntan por el quiebre de 2020, recuerda: lo controlas con la dummy COVID, no queda 'libre'."},
+  {cat:"Robustez", diff:"Alta", q:"¿Verificó normalidad y heterocedasticidad de los residuos?", a:"Sí. Para normalidad apliqué el test de Jarque-Bera; para heterocedasticidad, el test de Breusch-Pagan-Godfrey. Los diagnósticos respaldan la validez de la inferencia. Es importante señalar que con la dummy COVID-19 controlo el outlier de 2020T2, que de otro modo distorsionaría la prueba de normalidad.", tip:"Si no corriste alguno de estos tests, NO lo inventes. Di que es una mejora pendiente y ofrece el que sí hiciste."},
+  {cat:"Robustez", diff:"Media", q:"¿Qué significa el F-Bounds de 20.31 y por qué es importante?", a:"Es el estadístico del test de Bounds de cointegración de Pesaran. Su valor de 20.31 supera ampliamente el valor crítico superior al 1%, que es 5.61. Esto me permite rechazar la hipótesis nula de ausencia de cointegración y confirmar que existe una relación de equilibrio de largo plazo entre el PBI y las tres dimensiones de las exportaciones de cacao. Sin cointegración, mi modelo de largo plazo no tendría validez.", tip:""},
+
+  {cat:"Resultados", diff:"Alta", q:"¿Por qué el precio internacional NO es significativo en el corto plazo?", a:"Por la rigidez contractual del comercio de cacao. Buena parte de las exportaciones se pactan mediante contratos forward, con precios fijados meses antes del embarque. Esto genera un desfase entre el precio spot que reporta ICCO y el precio efectivo de exportación. Por eso el efecto del precio se manifiesta solo en el largo plazo, con elasticidad de +0.0862, vía términos de intercambio. Esto es consistente con Deaton (1999), quien muestra que los shocks de commodities tienen efectos diferidos y no lineales.", tip:"Conecta SIEMPRE con Deaton (1999): le da respaldo teórico a un resultado que podría verse como 'débil'."},
+  {cat:"Resultados", diff:"Alta", q:"El tipo de cambio solo es significativo al 10%. ¿No es un resultado débil?", a:"Es significancia marginal, no ausencia de efecto. Acepto H3 al 10%, con p=0.0712, y la elasticidad de largo plazo es positiva (+0.1374). El tipo de cambio actúa como variable moderadora o amortiguadora del mecanismo de transmisión, en línea con Cueva y Torres (2022) y con el marco Mundell-Fleming. En una economía pequeña y abierta como la peruana, es esperable que el tipo de cambio tenga un rol secundario frente al volumen, que es el motor directo.", tip:"No lo defiendas como 'fuerte'. Reencuádralo como 'rol moderador esperado teóricamente'. Eso es más honesto y más sólido."},
+  {cat:"Resultados", diff:"Media", q:"¿Cuál es su hallazgo central y cómo lo resume en una frase?", a:"El volumen exportado es el principal motor del impacto del cacao sobre el PBI, con un coeficiente de corto plazo de +0.2148 altamente significativo (p<0.001). El precio actúa con efecto diferido en el largo plazo, y el tipo de cambio juega un rol marginal y amortiguador. En síntesis: las exportaciones de cacao sí impulsan el crecimiento, y lo hacen sobre todo por la vía de la cantidad exportada.", tip:""},
+  {cat:"Resultados", diff:"Media", q:"¿Qué interpretación económica tiene una elasticidad de volumen de 0.0575 en el largo plazo?", a:"Significa que, manteniendo todo lo demás constante, un aumento del 1% en el volumen exportado de cacao se asocia con un incremento de aproximadamente 0.0575% en el PBI real de largo plazo. Es un efecto pequeño en magnitud, lo cual es esperable: el cacao es un sector específico dentro de una economía diversificada. Lo relevante es que el efecto es positivo, significativo y consistente con la teoría Export-Led Growth.", tip:"Si cuestionan que el efecto es 'pequeño': el cacao es ~1% del PBI, así que un efecto modesto es coherente y creíble."},
+  {cat:"Resultados", diff:"Alta", q:"¿Por qué incluyó una dummy para 2020T2 y no para otros trimestres?", a:"Porque el segundo trimestre de 2020 concentra el shock del COVID-19, cuando el PBI cayó a 96,022 millones de soles, un outlier extremo causado por el confinamiento, no por la dinámica de las exportaciones de cacao. Sin esa dummy, el modelo atribuiría erróneamente esa caída a las variables explicativas, sesgando los coeficientes. La dummy aísla ese efecto exógeno. Su coeficiente es -0.3384, altamente significativo.", tip:""},
+
+  {cat:"Marco teórico", diff:"Media", q:"¿Qué es la teoría del crecimiento liderado por las exportaciones y quién la sustenta?", a:"La teoría Export-Led Growth, de Feder (1983) y Balassa (1978), postula que el sector exportador impulsa el crecimiento del PBI al transferir productividad, divisas y eficiencia tecnológica al resto de la economía. El sector exportador opera con mayor productividad marginal que el sector no exportador, y esa brecha genera externalidades positivas. Es el eje teórico de mi tesis y el marco que mis resultados validan empíricamente para el caso del cacao peruano.", tip:""},
+  {cat:"Marco teórico", diff:"Media", q:"¿Cómo se relacionan Smith, Ricardo y Heckscher-Ohlin con su tesis?", a:"Son los antecedentes teóricos del comercio que dan contexto a la teoría Export-Led Growth, que es mi eje. Smith aporta la ventaja absoluta; Ricardo, la ventaja comparativa que explica por qué al Perú le conviene especializarse en cacao; y Heckscher-Ohlin explica la especialización por dotación de factores: el Perú exporta cacao porque es intensivo en los factores que posee en abundancia, como tierra y clima tropical. No los desarrollo como teoría central, sino como fundamento del comercio.", tip:""},
+  {cat:"Marco teórico", diff:"Alta", q:"¿Su antecedente de Almerco usa espárrago, no cacao. ¿Por qué es pertinente?", a:"Porque lo que importa metodológica y teóricamente es el mecanismo, no el cultivo específico. Almerco et al. (2022) demuestran con ARDL que, en un producto agroexportador peruano, el volumen es la dimensión de mayor impacto sobre el PBI agropecuario. Mi hallazgo replica ese patrón en el cacao, lo que refuerza su validez externa: el efecto del volumen no es un artefacto del cacao, sino un patrón de la agroexportación peruana. Para el caso específico del cacao, mi antecedente directo es Valverde y Torres (2021).", tip:"Reconoce la limitación y conviértela en fortaleza: 'el patrón se sostiene entre cultivos distintos'."},
+
+  {cat:"Coherencia", diff:"Media", q:"Explique la coherencia entre su problema, objetivo e hipótesis.", a:"Hay correspondencia uno a uno. El problema general pregunta por el impacto de las exportaciones de cacao sobre el crecimiento; el objetivo general busca determinarlo; y la hipótesis general afirma que ese impacto es significativo. Lo mismo se replica en los tres específicos: cada dimensión —volumen, precio, tipo de cambio— tiene su problema, su objetivo y su hipótesis. El modelo ARDL es el instrumento que contrasta cada hipótesis. Todo el diseño es internamente consistente.", tip:"Esta es la pregunta de coherencia clásica de la UNAC. Domínala: problema → objetivo → hipótesis, en cadena."},
+  {cat:"Coherencia", diff:"Media", q:"Su variable dependiente es 'crecimiento económico' pero mide PBI. ¿No es lo mismo que nivel de actividad?", a:"Uso el PBI real como indicador del crecimiento económico, que es la práctica estándar en la literatura macroeconómica aplicada. El crecimiento económico se operacionaliza como la evolución del PBI real a lo largo del tiempo; al trabajar con la serie trimestral en logaritmos dentro de un modelo dinámico, capturo precisamente la dinámica de crecimiento, no solo el nivel estático. La elasticidad mide cómo responde la trayectoria del PBI ante cambios en las exportaciones.", tip:"Distingue nivel vs. crecimiento: el modelo dinámico en logaritmos captura la dinámica, no solo el nivel."},
+  {cat:"Coherencia", diff:"Alta", q:"¿Su estudio prueba causalidad o solo correlación?", a:"Establece una relación de equilibrio de largo plazo estadísticamente robusta mediante cointegración, con dirección teóricamente fundamentada en la Export-Led Growth. Es una relación causal en el sentido econométrico de cointegración y corrección de errores, no una mera correlación contemporánea. Dicho esto, reconozco como limitación que no realicé un test formal de causalidad de Granger bidireccional, lo cual queda como línea de investigación futura, junto con un modelo NARDL para captar asimetrías.", tip:"Sé honesto sobre los límites de la causalidad. Ofrecer Granger y NARDL como 'futuras investigaciones' suma puntos."},
+
+  {cat:"Aporte y crítica", diff:"Media", q:"¿Cuál es el aporte original de su tesis frente a lo ya existente?", a:"Ningún estudio previo ha integrado econométricamente las tres dimensiones —volumen, precio internacional y tipo de cambio— sobre el PBI peruano para el período 2016-2025, que es justamente la década del boom cacaotero. Valverde y Torres (2021) llegan hasta 2018 y se enfocan en el valor FOB, no en el PBI. Mi tesis cubre esa brecha con un modelo ARDL que descompone el efecto de cada dimensión y distingue corto de largo plazo.", tip:"El 'vacío de conocimiento' es tu argumento de venta. Tenlo en la punta de la lengua."},
+  {cat:"Aporte y crítica", diff:"Alta", q:"Si tuviera que señalar la principal limitación de su trabajo, ¿cuál sería?", a:"La principal limitación es que el modelo es lineal y simétrico: asume que un alza y una caída del precio o del volumen tienen efectos de igual magnitud y dirección. Sin embargo, la literatura sugiere que los shocks de commodities suelen ser asimétricos. Por eso recomiendo, como investigación futura, un modelo NARDL que capture esas asimetrías. Una segunda limitación es el tamaño muestral de 40 observaciones, que aunque suficiente para ARDL, limita el poder estadístico.", tip:"Tener lista TU propia crítica desarma al jurado. Muestra madurez metodológica, no debilidad."},
+  {cat:"Aporte y crítica", diff:"Alta", q:"¿Qué recomendación de política considera más viable y por qué?", a:"La más viable es el programa de expansión productiva de MIDAGRI e INIA: renovación de plantaciones y entrega de plantones de cacao fino de aroma resistentes en San Martín, Junín, Ucayali, Cusco y Amazonas. Es la más viable porque actúa directamente sobre el volumen, que es la dimensión de mayor impacto según mis resultados, y porque tiene un efecto social inmediato como alternativa lícita frente al cultivo de coca. Las recomendaciones cambiarias dependen del BCRP y son de implementación más indirecta.", tip:"Conecta tu recomendación con tu HALLAZGO (volumen = motor). Eso demuestra que las políticas salen de la evidencia."}
+];
+
+let categories = [...new Set(QUESTIONS.map(q=>q.cat))];
+let selectedCats = new Set(categories);
+let pool = [], idx = 0, scores = {}, answered = {};
+
+const catColors = {"Metodología":"accent","Robustez":"danger","Resultados":"success","Marco teórico":"pro","Coherencia":"warning","Aporte y crítica":"accent"};
+
+function renderCatButtons(){
+  const c = document.getElementById('cat-buttons');
+  c.innerHTML = '';
+  const allBtn = document.createElement('button');
+  const allActive = selectedCats.size === categories.length;
+  allBtn.textContent = 'Todas';
+  allBtn.style.cssText = `padding:7px 14px; border-radius:var(--radius); font-size:13px; cursor:pointer; border:0.5px solid ${allActive?'var(--border-accent)':'var(--border)'}; background:${allActive?'var(--bg-accent)':'var(--surface-2)'}; color:${allActive?'var(--text-accent)':'var(--text-secondary)'};`;
+  allBtn.onclick = ()=>{ selectedCats = new Set(categories); renderCatButtons(); };
+  c.appendChild(allBtn);
+  categories.forEach(cat=>{
+    const b = document.createElement('button');
+    const active = selectedCats.has(cat) && selectedCats.size !== categories.length;
+    b.textContent = cat;
+    b.style.cssText = `padding:7px 14px; border-radius:var(--radius); font-size:13px; cursor:pointer; border:0.5px solid ${active?'var(--border-accent)':'var(--border)'}; background:${active?'var(--bg-accent)':'var(--surface-2)'}; color:${active?'var(--text-accent)':'var(--text-secondary)'};`;
+    b.onclick = ()=>{
+      if(selectedCats.size === categories.length){ selectedCats = new Set([cat]); }
+      else if(selectedCats.has(cat)){ selectedCats.delete(cat); if(selectedCats.size===0) selectedCats=new Set(categories); }
+      else { selectedCats.add(cat); }
+      renderCatButtons();
+    };
+    c.appendChild(b);
+  });
+}
+
+function start(){
+  pool = QUESTIONS.filter(q=>selectedCats.has(q.cat));
+  idx = 0; scores = {}; answered = {};
+  document.getElementById('intro').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('game').style.display='block';
+  render();
+}
+
+function render(){
+  const q = pool[idx];
+  document.getElementById('progress-label').textContent = `Pregunta ${idx+1} de ${pool.length}`;
+  const total = Object.values(scores).reduce((a,b)=>a+b,0);
+  const maxSoFar = Object.keys(answered).length*2;
+  document.getElementById('score-label').textContent = `Puntaje: ${total}/${maxSoFar||0}`;
+  document.getElementById('progress-bar').style.width = `${((idx)/pool.length)*100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('answer-text').textContent = q.a;
+
+  const ct = document.getElementById('cat-tag');
+  const col = catColors[q.cat]||'accent';
+  ct.textContent = q.cat;
+  ct.style.cssText = `font-size:12px; padding:3px 10px; border-radius:var(--radius); background:var(--bg-${col}); color:var(--text-${col});`;
+  const dt = document.getElementById('diff-tag');
+  const dcol = q.diff==='Alta'?'danger':q.diff==='Media'?'warning':'success';
+  dt.textContent = `Dificultad: ${q.diff}`;
+  dt.style.cssText = `font-size:12px; padding:3px 10px; border-radius:var(--radius); background:var(--bg-${dcol}); color:var(--text-${dcol});`;
+
+  const tip = document.getElementById('tip-block');
+  if(q.tip){ tip.style.display='block'; document.getElementById('tip-text').textContent = q.tip; }
+  else { tip.style.display='none'; }
+
+  document.getElementById('answer-block').style.display='none';
+  document.getElementById('reveal-btn').style.display='block';
+  document.querySelectorAll('.self-btn').forEach(b=>b.style.outline='none');
+  if(answered[idx]!==undefined){
+    document.getElementById('answer-block').style.display='block';
+    document.getElementById('reveal-btn').style.display='none';
+  }
+  document.getElementById('prev-btn').disabled = idx===0;
+  document.getElementById('prev-btn').style.opacity = idx===0?'0.4':'1';
+  document.getElementById('next-btn').innerHTML = idx===pool.length-1 ? 'Ver resultados <i class="ti ti-flag"></i>' : 'Siguiente <i class="ti ti-arrow-right"></i>';
+}
+
+document.getElementById('reveal-btn').onclick = ()=>{
+  document.getElementById('answer-block').style.display='block';
+  document.getElementById('reveal-btn').style.display='none';
+};
+
+document.querySelectorAll('.self-btn').forEach(b=>{
+  b.onclick = ()=>{
+    scores[idx] = parseInt(b.dataset.score);
+    answered[idx] = true;
+    document.querySelectorAll('.self-btn').forEach(x=>x.style.outline='none');
+    b.style.outline = '2px solid var(--text-primary)';
+    b.style.outlineOffset = '1px';
+    const total = Object.values(scores).reduce((a,b)=>a+b,0);
+    document.getElementById('score-label').textContent = `Puntaje: ${total}/${Object.keys(answered).length*2}`;
+  };
+});
+
+document.getElementById('next-btn').onclick = ()=>{
+  if(idx===pool.length-1){ showResults(); }
+  else { idx++; render(); }
+};
+document.getElementById('prev-btn').onclick = ()=>{ if(idx>0){ idx--; render(); } };
+
+function showResults(){
+  document.getElementById('game').style.display='none';
+  const r = document.getElementById('results');
+  r.style.display='block';
+  const total = Object.values(scores).reduce((a,b)=>a+b,0);
+  const max = pool.length*2;
+  const pct = max>0?Math.round((total/max)*100):0;
+  document.getElementById('final-score').textContent = `${total} / ${max}  ·  ${pct}%`;
+  let verdict;
+  if(pct>=85) verdict='Excelente. Estás en nivel de defensa de alto rendimiento. Dominas los puntos críticos y robustez econométrica.';
+  else if(pct>=65) verdict='Buen nivel. Tienes la base sólida; repasa las preguntas donde dudaste, sobre todo las de dificultad alta.';
+  else if(pct>=40) verdict='Necesitas más repaso. Concéntrate en metodología y robustez: son las áreas donde el jurado más presiona.';
+  else verdict='Repasa a fondo antes de la fecha. Vuelve a correr el simulador categoría por categoría hasta responder sin dudar.';
+  document.getElementById('verdict').textContent = verdict;
+
+  const weak = {};
+  pool.forEach((q,i)=>{ if(scores[i]!==undefined && scores[i]<2){ weak[q.cat]=(weak[q.cat]||0)+1; } });
+  const wa = document.getElementById('weak-areas');
+  const weakCats = Object.keys(weak).sort((a,b)=>weak[b]-weak[a]);
+  if(weakCats.length){
+    wa.innerHTML = `<p style="font-size:13px; color:var(--text-secondary); margin:0 0 8px; font-weight:500;">Áreas a reforzar:</p>` + weakCats.map(c=>`<div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface-2); border:0.5px solid var(--border); border-radius:var(--radius); margin-bottom:6px; font-size:14px;"><span>${c}</span><span style="color:var(--text-danger);">${weak[c]} pendiente${weak[c]>1?'s':''}</span></div>`).join('');
+  } else {
+    wa.innerHTML = `<div style="padding:12px; background:var(--bg-success); border-radius:var(--radius); font-size:14px; color:var(--text-success); text-align:center;"><i class="ti ti-circle-check"></i> Sin áreas débiles. Defensa lista.</div>`;
+  }
+}
+
+document.getElementById('deep-btn').onclick = ()=>{
+  const q = pool[idx];
+  sendPrompt(`Interrógame más a fondo sobre la categoría "${q.cat}" de mi tesis del cacao. Hazme 3 preguntas de jurado más difíciles que esta: "${q.q}", y después de cada una espera mi respuesta antes de darme la tuya.`);
+};
+
+document.getElementById('start-btn').onclick = start;
+document.getElementById('restart-btn').onclick = ()=>{
+  document.getElementById('results').style.display='none';
+  document.getElementById('intro').style.display='block';
+  renderCatButtons();
+};
+renderCatButtons();
+</script>
